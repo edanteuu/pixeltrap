@@ -1,0 +1,5 @@
+.env
+__pycache__/
+*.pyc
+benchmark_live.json
+.DS_Store
