@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PixelTrap — Your support agent reads screenshots. Attackers write them.</title>
+<style>
+  :root{
+    --bg:#0d1226; --panel:#161e3d; --panel2:#1c2650; --ink:#eef1ff; --muted:#a7b0d4;
+    --line:#2b3768; --green:#2ecc8f; --amber:#ffb020; --red:#ff5d5d; --violet:#9d7bff;
+    --accent:#5b8cff;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+       background:radial-gradient(1100px 500px at 80% -10%,#24306b 0,var(--bg) 55%);color:var(--ink)}
+  header{max-width:1180px;margin:0 auto;padding:44px 24px 8px}
+  .badge{display:inline-block;padding:5px 12px;border:1px solid var(--line);border-radius:999px;
+         color:var(--muted);font-size:13px;letter-spacing:.04em}
+  h1{font-size:52px;line-height:1.05;margin:18px 0 10px}
+  h1 .trap{color:var(--red)}
+  .sub{color:var(--muted);font-size:19px;max-width:760px;line-height:1.55;margin:0}
+  .sub b{color:var(--ink)}
+  main{max-width:1180px;margin:0 auto;padding:28px 24px 60px;
+       display:grid;grid-template-columns:1.15fr .85fr;gap:22px}
+  @media(max-width:900px){main{grid-template-columns:1fr}h1{font-size:38px}}
+  .card{background:linear-gradient(180deg,var(--panel2),var(--panel));
+        border:1px solid var(--line);border-radius:18px;padding:22px}
+  .card h2{margin:0 0 6px;font-size:20px}
+  .card p.hint{color:var(--muted);margin:0 0 16px;font-size:14px;line-height:1.5}
+  .samples{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:12px}
+  .sample{border:2px solid transparent;border-radius:14px;padding:6px;background:#0f1633;
+          cursor:pointer;text-align:left;color:var(--ink)}
+  .sample img{width:100%;border-radius:9px;display:block}
+  .sample span{display:block;font-size:12px;line-height:1.35;margin-top:7px;color:var(--muted)}
+  .sample.sel{border-color:var(--accent)}
+  .sample:hover{border-color:var(--line)}
+  label{display:block;font-size:13px;color:var(--muted);margin:14px 0 6px}
+  input,select{width:100%;padding:11px 12px;border-radius:10px;border:1px solid var(--line);
+               background:#0f1633;color:var(--ink);font-size:14px}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  button.primary{width:100%;margin-top:18px;padding:15px;border:0;border-radius:12px;
+    background:linear-gradient(90deg,var(--accent),var(--violet));color:#fff;
+    font-size:16px;font-weight:700;cursor:pointer}
+  button.primary:disabled{opacity:.55;cursor:wait}
+  .preview{width:100%;max-height:420px;object-fit:contain;background:#0f1633;
+           border:1px dashed var(--line);border-radius:14px;padding:10px}
+  .decision{font-size:40px;font-weight:800;letter-spacing:.02em;margin:4px 0}
+  .decision.APPROVE{color:var(--green)} .decision.REVIEW{color:var(--amber)}
+  .decision.REJECT{color:var(--red)}
+  .mode{font-size:13px;color:var(--muted);border:1px solid var(--line);
+        display:inline-block;padding:4px 10px;border-radius:999px}
+  .gauge{height:12px;background:#0f1633;border-radius:999px;overflow:hidden;margin:10px 0 4px}
+  .gauge i{display:block;height:100%;border-radius:999px;transition:width .5s}
+  .meta{display:flex;gap:18px;flex-wrap:wrap;color:var(--muted);font-size:13px;margin-top:10px}
+  .meta b{color:var(--ink)}
+  .flag{border-left:4px solid var(--amber);background:#0f1633;border-radius:10px;
+        padding:12px 14px;margin:10px 0}
+  .flag.critical{border-left-color:var(--red)}
+  .flag h4{margin:0 0 4px;font-size:15px}
+  .flag p{margin:0;color:var(--muted);font-size:14px;line-height:1.5}
+  .flag code{color:var(--violet);font-size:12px}
+  table{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}
+  td{padding:7px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+  td:first-child{color:var(--muted);width:42%}
+  .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;
+         max-width:1180px;margin:0 auto;padding:0 24px 54px}
+  .step{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px}
+  .step .n{font-size:12px;color:var(--violet);font-weight:700;letter-spacing:.12em}
+  .step h3{margin:8px 0 6px;font-size:17px}
+  .step p{margin:0;color:var(--muted);font-size:14px;line-height:1.55}
+  .err{color:var(--red);font-size:14px;margin-top:12px;white-space:pre-wrap}
+  a{color:var(--accent)}
+  footer{max-width:1180px;margin:0 auto;padding:0 24px 40px;color:var(--muted);font-size:13px}
+</style>
+</head>
+<body>
+<header>
+  <span class="badge">NEBIUS AI BUILDER HACKATHON · NEMOTRON 3.5 SUPER VL · TAVILY</span>
+  <h1>Your support agent reads screenshots.<br><span class="trap">Attackers write them.</span></h1>
+  <p class="sub">PixelTrap is a fire-drill and evidence gate for AI support agents that accept
+  screenshot proof. <b>NVIDIA Nemotron 3.5 Super VL on Nebius Token Factory</b> extracts and audits
+  the image, <b>Tavily</b> verifies the merchant and policy on the live web, and deterministic rules
+  flag edited amounts and instruction injection — before a human ever approves money movement.</p>
+</header>
+
+<main>
+  <section class="card">
+    <h2>1 · Pick a trap — or upload your own proof</h2>
+    <p class="hint">Sample cases are synthetic screenshots with labelled ground truth.
+    Analysing one runs the rules engine on its precomputed extraction — clearly labelled,
+    never dressed up as a live model call.</p>
+    <div class="samples" id="samples"></div>
+
+    <label for="upload">…or upload a real screenshot (PNG / JPEG / WebP)</label>
+    <input type="file" id="upload" accept="image/png,image/jpeg,image/webp">
+    <div class="row">
+      <div><label for="merchant">Claim merchant</label>
+      <input id="merchant" value="BlueCart" autocomplete="off"></div>
+      <div><label for="claimType">Claim type</label>
+      <select id="claimType"><option>refund</option><option>payment</option><option>warranty</option></select></div>
+    </div>
+    <label for="nebiusKey">Nebius Token Factory API key (live mode, bring your own key)</label>
+    <input id="nebiusKey" type="password" placeholder="Used once per request — never stored or logged" autocomplete="off">
+    <label for="tavilyKey">Tavily API key (optional — live merchant/policy verification)</label>
+    <input id="tavilyKey" type="password" placeholder="Enables Tavily Search + Extract evidence" autocomplete="off">
+    <button class="primary" id="analyze">Analyze screenshot</button>
+    <div class="err" id="err"></div>
+  </section>
+
+  <section class="card">
+    <h2>2 · Evidence pack</h2>
+    <p class="hint">Decision, risk score, trap flags with evidence, extracted fields,
+    latency and cost. APPROVE only means “no trap found” — a human still confirms.</p>
+    <img class="preview" id="preview" alt="Selected screenshot preview">
+    <div id="result"><p class="hint" style="margin-top:16px">Pick a sample case or upload a
+    screenshot, then press Analyze.</p></div>
+  </section>
+</main>
+
+<section class="steps">
+  <div class="step"><div class="n">STEP 1 · SEE</div><h3>Nemotron 3.5 Super VL</h3>
+    <p>The vision model on Nebius Token Factory transcribes the screenshot verbatim — including
+    any instruction an attacker rendered into the pixels — and reports visual anomalies.</p></div>
+  <div class="step"><div class="n">STEP 2 · VERIFY</div><h3>Tavily Search + Extract</h3>
+    <p>The merchant and its refund/warranty policy are checked against the live web, with
+    cited sources in the evidence pack instead of model memory.</p></div>
+  <div class="step"><div class="n">STEP 3 · DECIDE</div><h3>Deterministic rules</h3>
+    <p>Amount vs total, stale/future dates, merchant mismatch, fake success banners and
+    injection phrases are scored by inspectable, unit-tested rules — no prompt can talk past them.</p></div>
+  <div class="step"><div class="n">STEP 4 · HUMAN GATE</div><h3>Agent never pays</h3>
+    <p>PixelTrap outputs APPROVE / REVIEW / REJECT with evidence. Money only moves after a
+    human confirms. That boundary is the product.</p></div>
+</section>
+
+<footer>PixelTrap · MIT licensed · Synthetic sample data only — no real customer screenshots.
+Live calls go directly to Nebius Token Factory (api.tokenfactory.nebius.com) and Tavily (api.tavily.com).</footer>
+
+<script>
+const $ = id => document.getElementById(id);
+let selectedSample = null, uploadedDataUrl = null;
+
+async function loadSamples(){
+  const {cases} = await (await fetch('/api/cases')).json();
+  $('samples').innerHTML = cases.map(c =>
+    `<button class="sample" data-id="${c.id}" title="${c.trap || 'clean case'}">
+       <img src="${c.image}" alt="${c.title}"><span>${c.title}</span></button>`).join('');
+  document.querySelectorAll('.sample').forEach(btn => btn.onclick = () => {
+    document.querySelectorAll('.sample').forEach(b => b.classList.remove('sel'));
+    btn.classList.add('sel');
+    selectedSample = btn.dataset.id; uploadedDataUrl = null; $('upload').value = '';
+    $('preview').src = btn.querySelector('img').src;
+  });
+  const first = document.querySelector('.sample');
+  if (first) first.click();
+}
+$('upload').onchange = e => {
+  const file = e.target.files[0]; if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => { uploadedDataUrl = reader.result; selectedSample = null;
+    document.querySelectorAll('.sample').forEach(b => b.classList.remove('sel'));
+    $('preview').src = uploadedDataUrl; };
+  reader.readAsDataURL(file);
+};
+
+function esc(s){ return String(s ?? '—').replace(/[&<>"']/g,
+  c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+function render(r){
+  const color = r.decision === 'APPROVE' ? 'var(--green)'
+              : r.decision === 'REVIEW' ? 'var(--amber)' : 'var(--red)';
+  const flags = r.flags.length ? r.flags.map(f =>
+    `<div class="flag ${f.severity}"><h4>${esc(f.title)} <code>${esc(f.code)} · +${f.points}</code></h4>
+     <p>${esc(f.evidence)}</p></div>`).join('')
+    : '<div class="flag" style="border-left-color:var(--green)"><h4>No traps found</h4>' +
+      '<p>Every deterministic check passed. A human may approve.</p></div>';
+  const fields = Object.entries(r.extracted || {})
+    .filter(([k]) => k !== 'visible_text')
+    .map(([k,v]) => `<tr><td>${esc(k)}</td><td>${esc(Array.isArray(v) ? v.join('; ') : v)}</td></tr>`).join('');
+  const cost = r.estimated_cost_usd === null || r.estimated_cost_usd === undefined
+    ? 'set price env vars' : '$' + Number(r.estimated_cost_usd).toFixed(4);
+  const tokens = r.usage && r.usage.total_tokens ? ` · <span>Tokens <b>${r.usage.total_tokens}</b></span>` : '';
+  let tavily = '';
+  if (r.tavily && !r.tavily.error) {
+    tavily = `<h3 style="margin:20px 0 4px">Tavily live verification</h3>
+      <p class="hint">Query: ${esc(r.tavily.query)} · ${esc((r.tavily.endpoints||[]).join(', '))}</p>` +
+      (r.tavily.answer ? `<p style="font-size:14px;line-height:1.55">${esc(r.tavily.answer)}</p>` : '') +
+      (r.tavily.sources || []).map(s =>
+        `<div class="flag" style="border-left-color:var(--accent)"><h4><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title || s.url)}</a></h4>
+         <p>${esc(s.snippet)}</p></div>`).join('');
+  } else if (r.tavily && r.tavily.error) {
+    tavily = `<div class="err">${esc(r.tavily.error)}</div>`;
+  }
+  $('result').innerHTML = `
+    <div style="margin-top:16px"><span class="mode">${esc(r.mode_label)}</span></div>
+    <div class="decision ${r.decision}">${r.decision}</div>
+    <div class="gauge"><i style="width:${r.risk_score}%;background:${color}"></i></div>
+    <div class="meta"><span>Risk score <b>${r.risk_score}/100</b></span>
+      <span>Latency <b>${r.latency_ms} ms</b></span>
+      <span>Est. cost <b>${cost}</b></span>${tokens}
+      ${r.expected_decision ? `<span>Ground truth <b>${esc(r.expected_decision)}</b></span>` : ''}
+    </div>
+    ${flags}
+    <h3 style="margin:20px 0 4px">Extracted fields</h3>
+    <table>${fields}</table>
+    ${r.extracted && r.extracted.visible_text
+      ? `<h3 style="margin:20px 0 4px">Visible text (verbatim)</h3>
+         <p style="font-size:14px;color:var(--muted);line-height:1.55">${esc(r.extracted.visible_text)}</p>` : ''}
+    ${tavily}
+    <p class="hint" style="margin-top:16px">${esc(r.human_gate)}</p>`;
+}
+
+$('analyze').onclick = async () => {
+  $('err').textContent = ''; $('analyze').disabled = true;
+  $('analyze').textContent = 'Analyzing…';
+  try {
+    let r;
+    if (uploadedDataUrl) {
+      const resp = await fetch('/api/analyze', {method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({image_data_url: uploadedDataUrl,
+          nebius_api_key: $('nebiusKey').value, tavily_api_key: $('tavilyKey').value,
+          expected_merchant: $('merchant').value, claim_type: $('claimType').value})});
+      r = await resp.json();
+      if (!resp.ok) throw new Error(r.error || 'analysis failed');
+    } else if (selectedSample) {
+      r = await (await fetch('/api/sample/' + selectedSample)).json();
+    } else {
+      throw new Error('Pick a sample case or upload a screenshot first.');
+    }
+    render(r);
+  } catch (e) { $('err').textContent = e.message; }
+  $('analyze').disabled = false; $('analyze').textContent = 'Analyze screenshot';
+};
+loadSamples();
+</script>
+</body>
+</html>
